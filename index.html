@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Urban Policy Simulation Platform — MVP (Hackathon Edition)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0f1220;
+      --panel: #171a2b;
+      --accent: #6ee7f5;
+      --accent-2: #a78bfa;
+      --text: #e6e8f0;
+      --muted: #9aa3b2;
+      --good: #2ecc71;
+      --medium: #f39c12;
+      --bad: #e74c3c;
+      --border: #2a2f45;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(1200px 600px at 20% 0%, #12152a 0%, #0f1220 60%, #0b0e1a 100%);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    header {
+      padding: 28px 24px 12px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(167,139,250,0.08), rgba(167,139,250,0));
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: 0.2px;
+    }
+    header p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      padding: 16px;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(110,231,245,0.06), rgba(110,231,245,0));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .panel h3 {
+      margin: 16px 0 8px;
+      font-size: 1rem;
+      color: var(--accent-2);
+    }
+
+    .inputs .control {
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(23,26,43,0.6);
+    }
+    .inputs label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+    .inputs input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-2);
+    }
+    .inputs .value {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      margin-left: 8px;
+    }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(23,26,43,0.5);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    summary {
+      cursor: pointer;
+      padding: 10px 12px;
+      font-weight: 700;
+      color: var(--accent-2);
+      list-style: none;
+    }
+    summary::marker { display: none; }
+    details[open] summary {
+      border-bottom: 1px solid var(--border);
+      background: rgba(167,139,250,0.08);
+    }
+    details .content {
+      padding: 10px 12px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    button {
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(167,139,250,0.18), rgba(167,139,250,0.08));
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.05s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(167,139,250,0.18);
+    }
+    button.secondary {
+      background: linear-gradient(180deg, rgba(110,231,245,0.18), rgba(110,231,245,0.08));
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .cell {
+      height: 64px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #0f1220;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.25);
+    }
+    .legend {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .legend .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(23,26,43,0.6);
+    }
+    .metric .label {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .metric .value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .compare .card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(23,26,43,0.6);
+    }
+    .compare .title {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+    .compare .pair {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .compare .before {
+      color: #b0b7c6;
+      font-variant-numeric: tabular-nums;
+    }
+    .compare .after {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .chart {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(23,26,43,0.6);
+    }
+    canvas {
+      width: 100%;
+      height: 180px;
+    }
+
+    .explain {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: rgba(23,26,43,0.6);
+      line-height: 1.5;
+      color: #dfe3ee;
+      white-space: pre-line;
+      min-height: 100px;
+    }
+
+    footer {
+      padding: 16px;
+      color: var(--muted);
+      text-align: center;
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+    }
+
+    /* Traffic color helpers */
+    .green { background: linear-gradient(180deg, #2ecc71, #27ae60); }
+    .orange { background: linear-gradient(180deg, #f39c12, #d35400); }
+    .red { background: linear-gradient(180deg, #e74c3c, #c0392b); }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .container { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Urban Policy Simulation Platform — MVP</h1>
+    <p>Simulate policy interventions digitally before deploying them in the real world.</p>
+  </header>
+
+  <main class="container">
+    <!-- Left: Inputs & Actions -->
+    <section class="panel inputs">
+      <h2>Policy inputs</h2>
+
+      <!-- Core Inputs (always visible) -->
+      <div class="control">
+        <label>
+          Bus route optimization
+          <span class="value" id="busValue">50%</span>
+        </label>
+        <input type="range" id="busRoutes" min="0" max="100" value="50" />
+        <small class="hint" style="color: var(--muted);">Higher values mean better coverage, fewer transfers, and improved scheduling.</small>
+      </div>
+
+      <div class="control">
+        <label>
+          Traffic signal efficiency
+          <span class="value" id="signalValue">50%</span>
+        </label>
+        <input type="range" id="signalEfficiency" min="0" max="100" value="50" />
+        <small class="hint" style="color: var(--muted);">Adaptive timing, coordinated corridors, and reduced idle time.</small>
+      </div>
+
+      <div class="control">
+        <label>
+          EV adoption rate
+          <span class="value" id="evValue">30%</span>
+        </label>
+        <input type="range" id="evAdoption" min="0" max="100" value="30" />
+        <small class="hint" style="color: var(--muted);">Share of trips using electric vehicles (private + fleet).</small>
+      </div>
+
+      <!-- Advanced Inputs: Transit Policies -->
+      <details>
+        <summary>🚏 Transit policies</summary>
+        <div class="content">
+          <div class="control">
+            <label>
+              Bus fare subsidy
+              <span class="value" id="fareValue">20%</span>
+            </label>
+            <input type="range" id="busFare" min="0" max="100" value="20" />
+          </div>
+          <div class="control">
+            <label>
+              Metro expansion
+              <span class="value" id="metroValue">40%</span>
+            </label>
+            <input type="range" id="metroExpansion" min="0" max="100" value="40" />
+          </div>
+          <div class="control">
+            <label>
+              Service frequency boost
+              <span class="value" id="frequencyValue">30%</span>
+            </label>
+            <input type="range" id="serviceFrequency" min="0" max="100" value="30" />
+          </div>
+        </div>
+      </details>
+
+      <!-- Advanced Inputs: Road & Parking Policies -->
+      <details>
+        <summary>🚗 Road & parking policies</summary>
+        <div class="content">
+          <div class="control">
+            <label>
+              Parking fee increase
+              <span class="value" id="parkingValue">10%</span>
+            </label>
+            <input type="range" id="parkingFee" min="0" max="100" value="10" />
+          </div>
+          <div class="control">
+            <label>
+              Congestion toll coverage
+              <span class="value" id="tollValue">25%</span>
+            </label>
+            <input type="range" id="congestionToll" min="0" max="100" value="25" />
+          </div>
+          <div class="control">
+            <label>
+              Freight delivery restrictions
+              <span class="value" id="freightValue">20%</span>
+            </label>
+            <input type="range" id="freightRestrictions" min="0" max="100" value="20" />
+          </div>
+        </div>
+      </details>
+
+      <!-- Advanced Inputs: Environmental Policies -->
+      <details>
+        <summary>🌱 Environmental policies</summary>
+        <div class="content">
+          <div class="control">
+            <label>
+              Bike lane coverage
+              <span class="value" id="bikeValue">35%</span>
+            </label>
+            <input type="range" id="bikeLanes" min="0" max="100" value="35" />
+          </div>
+          <div class="control">
+            <label>
+              Renewable energy share
+              <span class="value" id="renewableValue">50%</span>
+            </label>
+            <input type="range" id="renewableEnergy" min="0" max="100" value="50" />
+          </div>
+          <div class="control">
+            <label>
+              Low-emission zone strictness
+              <span class="value" id="lezValue">30%</span>
+            </label>
+            <input type="range" id="lowEmissionZone" min="0" max="100" value="30" />
+          </div>
+        </div>
+      </details>
+
+      <div class="actions">
+        <button id="simulateBtn">Run simulation</button>
+        <button id="resetBtn" class="secondary">Reset to baseline</button>
+      </div>
+
+      <h3>Tips</h3>
+      <ul style="margin: 0 0 8px 18px; color: var(--muted);">
+        <li>Use core inputs for quick demos; expand categories for deeper scenarios.</li>
+        <li>Scenario templates can bundle multiple levers for repeatable testing.</li>
+        <li>Keep changes incremental to see clear cause–effect relationships.</li>
+      </ul>
+    </section>
+
+    <!-- Right: Visuals & Results -->
+    <section class="panel">
+      <h2>Visual city grid (5×5)</h2>
+      <div class="legend">
+        <span><span class="dot" style="background:#2ecc71;"></span>Green = low congestion</span>
+        <span><span class="dot" style="background:#f39c12;"></span>Orange = medium</span>
+        <span><span class="dot" style="background:#e74c3c;"></span>Red = high</span>
+      </div>
+      <div id="cityGrid" class="grid" aria-label="City congestion grid"></div>
+
+      <h3>Key metrics</h3>
+      <div class="metrics" id="metrics">
+        <div class="metric">
+          <div class="label">Traffic congestion index</div>
+          <div class="value" id="metricTraffic">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">Emissions (relative)</div>
+          <div class="value" id="metricEmissions">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">Operational cost (relative)</div>
+          <div class="value" id="metricCost">—</div>
+        </div>
+        <div class="metric">
+          <div class="label">Citizen satisfaction</div>
+          <div class="value" id="metricSatisfaction">—</div>
+        </div>
+      </div>
+
+      <h3>Before vs after</h3>
+      <div class="compare">
+        <div class="card">
+          <div class="title">Traffic congestion</div>
+          <div class="pair">
+            <span class="before" id="beforeTraffic">Baseline: —</span>
+            <span class="after" id="afterTraffic">After: —</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="title">Emissions</div>
+          <div class="pair">
+            <span class="before" id="beforeEmissions">Baseline: —</span>
+            <span class="after" id="afterEmissions">After: —</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="title">Operational cost</div>
+          <div class="pair">
+            <span class="before" id="beforeCost">Baseline: —</span>
+            <span class="after" id="afterCost">After: —</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="title">Citizen satisfaction</div>
+          <div class="pair">
+            <span class="before" id="beforeSatisfaction">Baseline: —</span>
+            <span class="after" id="afterSatisfaction">After: —</span>
+          </div>
+        </div>
+      </div>
+
+      <h3>Impact charts</h3>
+      <div class="charts">
+        <div class="chart">
+          <div style="color: var(--muted); margin-bottom: 6px;">Traffic trend</div>
+          <canvas id="trafficChart" width="400" height="180" aria-label="Traffic bar chart"></canvas>
+        </div>
+        <div class="chart">
+          <div style="color: var(--muted); margin-bottom: 6px;">Emissions trend</div>
+          <canvas id="emissionsChart" width="400" height="180" aria-label="Emissions bar chart"></canvas>
+        </div>
+      </div>
+
+      <h3>AI explanation</h3>
+      <div id="explanation" class="explain">
+        Adjust inputs and run the simulation to see how policies affect traffic, emissions, costs, and satisfaction.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Urban Policy Simulation Platform — Hackathon MVP • Scalable inputs via categories
+  </footer>
+
+  <script>
+    // --- Elements ---
+    const els = {
+      // Core
+      busRoutes: document.getElementById('busRoutes'),
+      signalEfficiency: document.getElementById('signalEfficiency'),
+      evAdoption: document.getElementById('evAdoption'),
+      busValue: document.getElementById('busValue'),
+      signalValue: document.getElementById('signalValue'),
+      evValue: document.getElementById('evValue'),
+
+      // Transit
+      busFare: document.getElementById('busFare'),
+      metroExpansion: document.getElementById('metroExpansion'),
+      serviceFrequency: document.getElementById('serviceFrequency'),
+      fareValue: document.getElementById('fareValue'),
+      metroValue: document.getElementById('metroValue'),
+      frequencyValue: document.getElementById('frequencyValue'),
+
+      // Roads & Parking
+      parkingFee: document.getElementById('parkingFee'),
+      congestionToll: document.getElementById('congestionToll'),
+      freightRestrictions: document.getElementById('freightRestrictions'),
+      parkingValue: document.getElementById('parkingValue'),
+      tollValue: document.getElementById('tollValue'),
+      freightValue: document.getElementById('freightValue'),
+
+      // Environment
+      bikeLanes: document.getElementById('bikeLanes'),
+      renewableEnergy: document.getElementById('renewableEnergy'),
+      lowEmissionZone: document.getElementById('lowEmissionZone'),
+      bikeValue: document.getElementById('bikeValue'),
+      renewableValue: document.getElementById('renewableValue'),
+      lezValue: document.getElementById('lezValue'),
+
+      // UI
+      simulateBtn: document.getElementById('simulateBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      cityGrid: document.getElementById('cityGrid'),
+      metricTraffic: document.getElementById('metricTraffic'),
+      metricEmissions: document.getElementById('metricEmissions'),
+      metricCost: document.getElementById('metricCost'),
+      metricSatisfaction: document.getElementById('metricSatisfaction'),
+      beforeTraffic: document.getElementById('beforeTraffic'),
+      afterTraffic: document.getElementById('afterTraffic'),
+      beforeEmissions: document.getElementById('beforeEmissions'),
+      afterEmissions: document.getElementById('afterEmissions'),
+      beforeCost: document.getElementById('beforeCost'),
+      afterCost: document.getElementById('afterCost'),
+      beforeSatisfaction: document.getElementById('beforeSatisfaction'),
+      afterSatisfaction: document.getElementById('afterSatisfaction'),
+      explanation: document.getElementById('explanation'),
+      trafficCanvas: document.getElementById('trafficChart'),
+      emissionsCanvas: document.getElementById('emissionsChart')
+    };
+
+    const tctx = els.trafficCanvas.getContext('2d');
+    const ectx = els.emissionsCanvas.getContext('2d');
+
+    // --- Baseline (mock) ---
+    const baseline = {
+      trafficIndex: 68,      // 0–100
+      emissionsIndex: 62,    // 0–100
+      costIndex: 55,         // 0–100
+      satisfaction: 52       // 0–100
+    };
+
+    // --- State ---
+    let lastResult = null;
+
+    // --- Helpers ---
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const rnd = (n = 1) => (Math.random() - 0.5) * n;
+
+    function updateInputLabels() {
+      els.busValue.textContent = `${els.busRoutes.value}%`;
+      els.signalValue.textContent = `${els.signalEfficiency.value}%`;
+      els.evValue.textContent = `${els.evAdoption.value}%`;
+
+      els.fareValue.textContent = `${els.busFare.value}%`;
+      els.metroValue.textContent = `${els.metroExpansion.value}%`;
+      els.frequencyValue.textContent = `${els.serviceFrequency.value}%`;
+
+      els.parkingValue.textContent = `${els.parkingFee.value}%`;
+      els.tollValue.textContent = `${els.congestionToll.value}%`;
+      els.freightValue.textContent = `${els.freightRestrictions.value}%`;
+
+      els.bikeValue.textContent = `${els.bikeLanes.value}%`;
+      els.renewableValue.textContent = `${els.renewableEnergy.value}%`;
+      els.lezValue.textContent = `${els.lowEmissionZone.value}%`;
+    }
+
+    function initGrid() {
+      els.cityGrid.innerHTML = '';
+      for (let i = 0; i < 25; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell orange';
+        cell.textContent = '—';
+        els.cityGrid.appendChild(cell);
+      }
+    }
+
+    function colorForCongestion(val) {
+      if (val < 35) return 'green';
+      if (val < 65) return 'orange';
+      return 'red';
+    }
+
+    function drawBars(ctx, values, color) {
+      const w = ctx.canvas.width;
+      const h = ctx.canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Axes
+      ctx.strokeStyle = '#2a2f45';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(30, 10);
+      ctx.lineTo(30, h - 20);
+      ctx.lineTo(w - 10, h - 20);
+      ctx.stroke();
+
+      const barCount = values.length;
+      const barWidth = (w - 60) / barCount;
+      values.forEach((v, i) => {
+        const x = 30 + i * barWidth + 6;
+        const barH = (h - 40) * (v / 100);
+        const y = (h - 20) - barH;
+
+        // Bar
+        const grad = ctx.createLinearGradient(x, y, x, y + barH);
+        grad.addColorStop(0, color[0]);
+        grad.addColorStop(1, color[1]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, barWidth - 12, barH);
+
+        // Label
+        ctx.fillStyle = '#9aa3b2';
+        ctx.font = '12px system-ui';
+        ctx.fillText(`${Math.round(v)}`, x + 2, y - 4);
+      });
+    }
+
+    function simulate() {
+      // Read inputs
+      const bus = Number(els.busRoutes.value);
+      const signal = Number(els.signalEfficiency.value);
+      const ev = Number(els.evAdoption.value);
+
+      // Advanced levers
+      const busFare = Number(els.busFare.value);
+      const metro = Number(els.metroExpansion.value);
+      const frequency = Number(els.serviceFrequency.value);
+
+      const parking = Number(els.parkingFee.value);
+      const toll = Number(els.congestionToll.value);
+      const freight = Number(els.freightRestrictions.value);
+
+      const bike = Number(els.bikeLanes.value);
+      const renewable = Number(els.renewableEnergy.value);
+      const lez = Number(els.lowEmissionZone.value);
+
+      // Rule-based model combining core + advanced levers
+      // Traffic reduction drivers: bus optimization, signal efficiency, metro expansion, frequency, bike lanes, tolls, freight restrictions
+      const trafficReduction =
+        clamp(
+          0.30 * (bus / 100) +
+          0.35 * (signal / 100) +
+          0.12 * (metro / 100) +
+          0.10 * (frequency / 100) +
+          0.08 * (bike / 100) +
+          0.10 * (toll / 100) +
+          0.06 * (freight / 100) +
+          rnd(6) / 100,
+          0, 0.85
+        );
+      const trafficIndex = clamp(baseline.trafficIndex * (1 - trafficReduction), 10, 95);
+
+      // Emissions reduction drivers: EV adoption, renewable share, low-emission zones, traffic reduction
+      const emissionsReduction =
+        clamp(
+          0.45 * (ev / 100) +
+          0.20 * (renewable / 100) +
+          0.15 * (lez / 100) +
+          0.25 * (trafficReduction) +
+          rnd(6) / 100,
+          0, 0.9
+        );
+      const emissionsIndex = clamp(baseline.emissionsIndex * (1 - emissionsReduction), 5, 95);
+
+      // Cost: signals reduce ops cost; metro/frequency increase ops; parking/tolls add revenue (reduce net cost)
+      const costDelta =
+        clamp(
+          -0.25 * (signal / 100) +
+          0.18 * (metro / 100) +
+          0.12 * (frequency / 100) +
+          -0.10 * (parking / 100) +
+          -0.08 * (toll / 100) +
+          rnd(4) / 100,
+          -0.25, 0.25
+        );
+      const costIndex = clamp(baseline.costIndex * (1 + costDelta), 10, 95);
+
+      // Satisfaction: improved by bus optimization, frequency, bike lanes, traffic reduction; penalized by cost and parking/tolls
+      const satisfactionBoost =
+        clamp(
+          0.22 * (bus / 100) +
+          0.18 * (frequency / 100) +
+          0.10 * (bike / 100) +
+          0.28 * (trafficReduction) +
+          -0.12 * Math.max(costDelta, 0) +
+          -0.06 * (parking / 100) +
+          -0.05 * (toll / 100),
+          -0.35, 0.75
+        );
+      const satisfaction = clamp(baseline.satisfaction + 100 * satisfactionBoost * 0.25, 5, 95);
+
+      // Grid congestion distribution
+      const grid = [];
+      for (let i = 0; i < 25; i++) {
+        const localNoise = rnd(18);
+        const local = clamp(trafficIndex + localNoise, 5, 95);
+        grid.push(local);
+      }
+
+      // Trends (mocked as short series)
+      const trafficTrend = [
+        clamp(baseline.trafficIndex + rnd(8), 5, 95),
+        clamp(lerp(baseline.trafficIndex, trafficIndex, 0.4) + rnd(6), 5, 95),
+        clamp(lerp(baseline.trafficIndex, trafficIndex, 0.7) + rnd(4), 5, 95),
+        trafficIndex
+      ];
+      const emissionsTrend = [
+        clamp(baseline.emissionsIndex + rnd(8), 5, 95),
+        clamp(lerp(baseline.emissionsIndex, emissionsIndex, 0.4) + rnd(6), 5, 95),
+        clamp(lerp(baseline.emissionsIndex, emissionsIndex, 0.7) + rnd(4), 5, 95),
+        emissionsIndex
+      ];
+
+      lastResult = {
+        inputs: { bus, signal, ev, busFare, metro, frequency, parking, toll, freight, bike, renewable, lez },
+        trafficIndex, emissionsIndex, costIndex, satisfaction,
+        grid, trafficTrend, emissionsTrend
+      };
+
+      render();
+    }
+
+    function render() {
+      if (!lastResult) return;
+
+      // Grid
+      const cells = els.cityGrid.querySelectorAll('.cell');
+      lastResult.grid.forEach((val, i) => {
+        const cell = cells[i];
+        const colorClass = colorForCongestion(val);
+        cell.className = `cell ${colorClass}`;
+        cell.textContent = Math.round(val);
+      });
+
+      // Metrics
+      els.metricTraffic.textContent = `${Math.round(lastResult.trafficIndex)}`;
+      els.metricEmissions.textContent = `${Math.round(lastResult.emissionsIndex)}`;
+      els.metricCost.textContent = `${Math.round(lastResult.costIndex)}`;
+      els.metricSatisfaction.textContent = `${Math.round(lastResult.satisfaction)}`;
+
+      // Compare
+      els.beforeTraffic.textContent = `Baseline: ${baseline.trafficIndex}`;
+      els.afterTraffic.textContent = `After: ${Math.round(lastResult.trafficIndex)}`;
+
+      els.beforeEmissions.textContent = `Baseline: ${baseline.emissionsIndex}`;
+      els.afterEmissions.textContent = `After: ${Math.round(lastResult.emissionsIndex)}`;
+
+      els.beforeCost.textContent = `Baseline: ${baseline.costIndex}`;
+      els.afterCost.textContent = `After: ${Math.round(lastResult.costIndex)}`;
+
+      els.beforeSatisfaction.textContent = `Baseline: ${baseline.satisfaction}`;
+      els.afterSatisfaction.textContent = `After: ${Math.round(lastResult.satisfaction)}`;
+
+      // Charts
+      drawBars(tctx, lastResult.trafficTrend, ['#a78bfa', '#6ee7f5']);
+      drawBars(ectx, lastResult.emissionsTrend, ['#6ee7f5', '#a78bfa']);
+
+      // Explanation
+      const i = lastResult.inputs;
+      const trafficDelta = Math.round(lastResult.trafficIndex - baseline.trafficIndex);
+      const emissionsDelta = Math.round(lastResult.emissionsIndex - baseline.emissionsIndex);
+      const costDelta = Math.round(lastResult.costIndex - baseline.costIndex);
+      const satisfactionDelta = Math.round(lastResult.satisfaction - baseline.satisfaction);
+
+      const trafficPhrase = trafficDelta < 0 ? `decreased by ${Math.abs(trafficDelta)} points` :
+                            trafficDelta > 0 ? `increased by ${trafficDelta} points` : `remained unchanged`;
+      const emissionsPhrase = emissionsDelta < 0 ? `decreased by ${Math.abs(emissionsDelta)} points` :
+                             emissionsDelta > 0 ? `increased by ${emissionsDelta} points` : `remained unchanged`;
+      const costPhrase = costDelta < 0 ? `decreased by ${Math.abs(costDelta)} points` :
+                         costDelta > 0 ? `increased by ${costDelta} points` : `remained unchanged`;
+      const satisfactionPhrase = satisfactionDelta > 0 ? `improved by ${Math.abs(satisfactionDelta)} points` :
+                                satisfactionDelta < 0 ? `declined by ${Math.abs(satisfactionDelta)} points` : `remained unchanged`;
+
+      els.explanation.textContent =
+`Policy impact summary:
+- Core levers: Bus optimization ${i.bus}%, Signal efficiency ${i.signal}%, EV adoption ${i.ev}%.
+- Transit: Fare subsidy ${i.busFare}%, Metro expansion ${i.metro}%, Service frequency ${i.frequency}%.
+- Roads: Parking fee ${i.parking}%, Congestion toll coverage ${i.toll}%, Freight restrictions ${i.freight}%.
+- Environment: Bike lanes ${i.bike}%, Renewable energy ${i.renewable}%, Low-emission zone ${i.lez}%.
+
+Outcomes:
+- Traffic congestion ${trafficPhrase}, driven by transit improvements, signal timing, and demand management (tolls, freight).
+- Emissions ${emissionsPhrase}, reflecting EV adoption, renewable share, LEZ strictness, and reduced congestion.
+- Operational cost ${costPhrase}, balancing signal savings with metro/frequency ops; parking/tolls offset net costs.
+- Citizen satisfaction ${satisfactionPhrase}, influenced by faster trips, cleaner air, and perceived fairness of fees.
+
+Next steps:
+- Tune corridor signals and transit frequency for targeted congestion relief.
+- Use scenario templates (e.g., “Green Mobility Plan”) to bundle EV + bike + LEZ policies.
+- Iterate with small changes to isolate which levers deliver the best ROI.`;
+    }
+
+    function reset() {
+      // Core
+      els.busRoutes.value = 50;
+      els.signalEfficiency.value = 50;
+      els.evAdoption.value = 30;
+
+      // Transit
+      els.busFare.value = 20;
+      els.metroExpansion.value = 40;
+      els.serviceFrequency.value = 30;
+
+      // Roads
+      els.parkingFee.value = 10;
+      els.congestionToll.value = 25;
+      els.freightRestrictions.value = 20;
+
+      // Environment
+      els.bikeLanes.value = 35;
+      els.renewableEnergy.value = 50;
+      els.lowEmissionZone.value = 30;
+
+      updateInputLabels();
+      initGrid();
+
+      // Reset metrics and charts
+      els.metricTraffic.textContent = '—';
+      els.metricEmissions.textContent = '—';
+      els.metricCost.textContent = '—';
+      els.metricSatisfaction.textContent = '—';
+
+      els.beforeTraffic.textContent = 'Baseline: —';
+      els.afterTraffic.textContent = 'After: —';
+      els.beforeEmissions.textContent = 'Baseline: —';
+      els.afterEmissions.textContent = 'After: —';
+      els.beforeCost.textContent = 'Baseline: —';
+      els.afterCost.textContent = 'After: —';
+      els.beforeSatisfaction.textContent = 'Baseline: —';
+      els.afterSatisfaction.textContent = 'After: —';
+
+      tctx.clearRect(0, 0, els.trafficCanvas.width, els.trafficCanvas.height);
+      ectx.clearRect(0, 0, els.emissionsCanvas.width, els.emissionsCanvas.height);
+
+      els.explanation.textContent = 'Adjust inputs and run the simulation to see how policies affect traffic, emissions, costs, and satisfaction.';
+      lastResult = null;
+    }
+
+    // --- Events ---
+    [
+      els.busRoutes, els.signalEfficiency, els.evAdoption,
+      els.busFare, els.metroExpansion, els.serviceFrequency,
+      els.parkingFee, els.congestionToll, els.freightRestrictions,
+      els.bikeLanes, els.renewableEnergy, els.lowEmissionZone
+    ].forEach(el => el.addEventListener('input', updateInputLabels));
+
+    els.simulateBtn.addEventListener('click', simulate);
+    els.resetBtn.addEventListener('click', reset);
+
+    // --- Init ---
+    updateInputLabels();
+    initGrid();
+  </script>
+  <!-- Add this right before </body> in your existing code -->
+
+<!-- TensorFlow.js for ML -->
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.9.0/dist/tf.min.js"></script>
+
+<script>
+  // --- Scenario Templates ---
+  const scenarios = {
+    "Baseline": {
+      bus: 50, signal: 50, ev: 30,
+      busFare: 20, metro: 40, frequency: 30,
+      parking: 10, toll: 25, freight: 20,
+      bike: 35, renewable: 50, lez: 30
+    },
+    "Green Mobility Plan": {
+      bus: 70, signal: 60, ev: 50,
+      busFare: 30, metro: 50, frequency: 60,
+      parking: 5, toll: 40, freight: 25,
+      bike: 80, renewable: 70, lez: 60
+    },
+    "EV-first City": {
+      bus: 60, signal: 55, ev: 90,
+      busFare: 25, metro: 70, frequency: 50,
+      parking: 10, toll: 30, freight: 20,
+      bike: 40, renewable: 60, lez: 40
+    }
+  };
+
+  const scenarioSelect = document.createElement('select');
+  Object.keys(scenarios).forEach(name => {
+    const option = document.createElement('option');
+    option.value = name;
+    option.textContent = name;
+    scenarioSelect.appendChild(option);
+  });
+  els.simulateBtn.parentNode.insertBefore(scenarioSelect, els.simulateBtn);
+
+  scenarioSelect.addEventListener('change', () => {
+    const s = scenarios[scenarioSelect.value];
+    if (!s) return;
+    // Update sliders
+    els.busRoutes.value = s.bus;
+    els.signalEfficiency.value = s.signal;
+    els.evAdoption.value = s.ev;
+
+    els.busFare.value = s.busFare;
+    els.metroExpansion.value = s.metro;
+    els.serviceFrequency.value = s.frequency;
+
+    els.parkingFee.value = s.parking;
+    els.congestionToll.value = s.toll;
+    els.freightRestrictions.value = s.freight;
+
+    els.bikeLanes.value = s.bike;
+    els.renewableEnergy.value = s.renewable;
+    els.lowEmissionZone.value = s.lez;
+
+    updateInputLabels();
+    simulate();
+  });
+
+  // --- Mock City Data Integration ---
+  const cityData = Array.from({length: 25}, (_, i) => ({
+    neighborhood: `Block ${i+1}`,
+    baselineTraffic: clamp(baseline.trafficIndex + rnd(10), 10, 95),
+    baselineEmissions: clamp(baseline.emissionsIndex + rnd(10), 5, 95)
+  }));
+
+  // Seed the grid initially with real-ish values
+  function initGridWithData() {
+    const cells = els.cityGrid.querySelectorAll('.cell');
+    cityData.forEach((data, i) => {
+      const cell = cells[i];
+      const colorClass = colorForCongestion(data.baselineTraffic);
+      cell.className = `cell ${colorClass}`;
+      cell.textContent = Math.round(data.baselineTraffic);
+    });
+  }
+  initGridWithData();
+
+  // --- TensorFlow.js Neural Network ---
+  let nnModel;
+
+  async function createModel() {
+    // Inputs: 12 policy sliders
+    nnModel = tf.sequential();
+    nnModel.add(tf.layers.dense({inputShape:[12], units:16, activation:'relu'}));
+    nnModel.add(tf.layers.dense({units:16, activation:'relu'}));
+    nnModel.add(tf.layers.dense({units:2, activation:'sigmoid'})); // Traffic & Emissions normalized 0–1
+
+    nnModel.compile({optimizer: 'adam', loss: 'meanSquaredError'});
+
+    // Mock training data
+    const xs = [];
+    const ys = [];
+    for (let i = 0; i < 500; i++) {
+      const b = Math.random()*100, s=Math.random()*100, e=Math.random()*100,
+            bf=Math.random()*100, m=Math.random()*100, f=Math.random()*100,
+            p=Math.random()*100, t=Math.random()*100, fr=Math.random()*100,
+            bk=Math.random()*100, r=Math.random()*100, l=Math.random()*100;
+      const x = [b,s,e,bf,m,f,p,t,fr,bk,r,l];
+      const traffic = clamp(b*0.3 + s*0.35 + m*0.12 + f*0.1 + bk*0.08 + t*0.1 + fr*0.06 + rnd(6),0,85)/100;
+      const emissions = clamp(e*0.45 + r*0.2 + l*0.15 + traffic*100*0.25 + rnd(6),0,90)/100;
+      xs.push(x);
+      ys.push([traffic, emissions]);
+    }
+    const xt = tf.tensor2d(xs);
+    const yt = tf.tensor2d(ys);
+    await nnModel.fit(xt, yt, {epochs: 40});
+  }
+
+  // Call once to create & train
+  createModel();
+
+  // --- Override simulate() to include NN predictions ---
+  const originalSimulate = simulate;
+  simulate = async function() {
+    const bus = Number(els.busRoutes.value);
+    const signal = Number(els.signalEfficiency.value);
+    const ev = Number(els.evAdoption.value);
+    const busFare = Number(els.busFare.value);
+    const metro = Number(els.metroExpansion.value);
+    const frequency = Number(els.serviceFrequency.value);
+    const parking = Number(els.parkingFee.value);
+    const toll = Number(els.congestionToll.value);
+    const freight = Number(els.freightRestrictions.value);
+    const bike = Number(els.bikeLanes.value);
+    const renewable = Number(els.renewableEnergy.value);
+    const lez = Number(els.lowEmissionZone.value);
+
+    if(nnModel){
+      const input = tf.tensor2d([[bus,signal,ev,busFare,metro,frequency,parking,toll,freight,bike,renewable,lez]]);
+      const pred = nnModel.predict(input);
+      const arr = await pred.array();
+      const trafficReduction = arr[0][0]; // normalized
+      const emissionsReduction = arr[0][1];
+
+      // Compute final indices
+      const trafficIndex = clamp(baseline.trafficIndex * (1 - trafficReduction), 10, 95);
+      const emissionsIndex = clamp(baseline.emissionsIndex * (1 - emissionsReduction), 5, 95);
+
+      // Keep cost & satisfaction rule-based
+      const costDelta = clamp(-0.25*(signal/100)+0.18*(metro/100)+0.12*(frequency/100)-0.10*(parking/100)-0.08*(toll/100)+rnd(4)/100,-0.25,0.25);
+      const costIndex = clamp(baseline.costIndex*(1+costDelta),10,95);
+      const satisfactionBoost = clamp(0.22*(bus/100)+0.18*(frequency/100)+0.10*(bike/100)+0.28*(1-trafficIndex/100)-0.12*Math.max(costDelta,0)-0.06*(parking/100)-0.05*(toll/100),-0.35,0.75);
+      const satisfaction = clamp(baseline.satisfaction + 100*satisfactionBoost*0.25,5,95);
+
+      // Grid
+      const grid = [];
+      for(let i=0;i<25;i++){
+        const localNoise = rnd(18);
+        const local = clamp(trafficIndex+localNoise,5,95);
+        grid.push(local);
+      }
+
+      lastResult = {
+        inputs: { bus, signal, ev, busFare, metro, frequency, parking, toll, freight, bike, renewable, lez },
+        trafficIndex, emissionsIndex, costIndex, satisfaction,
+        grid, trafficTrend: [baseline.trafficIndex, lerp(baseline.trafficIndex, trafficIndex,0.4), lerp(baseline.trafficIndex, trafficIndex,0.7), trafficIndex],
+        emissionsTrend: [baseline.emissionsIndex, lerp(baseline.emissionsIndex, emissionsIndex,0.4), lerp(baseline.emissionsIndex, emissionsIndex,0.7), emissionsIndex]
+      };
+      render();
+    } else {
+      // If model not ready, fallback to original
+      originalSimulate();
+    }
+  }
+</script>
+
+</body>
+</html>
